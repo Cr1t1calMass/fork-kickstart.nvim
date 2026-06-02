@@ -1002,13 +1002,15 @@ end
 
 -- per-filetype indentation overrides
 vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'html', 'css', 'javascript', 'lua' },
+  pattern = {},
   callback = function()
     set_indent(2, true) -- 2 spaces with expandtab
   end,
 })
 
--- mi own keybinds yarr!
+-- my own keymaps yarrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+
+vim.keymap.set('n', '<leader>k', vim.diagnostic.open_float)
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
