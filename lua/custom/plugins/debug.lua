@@ -10,6 +10,8 @@ vim.pack.add {
   "https://github.com/mfussenegger/nvim-dap-python",
 }
 
+-- adding dap paython
+
 local dap = require "dap"
 
 require("mason-nvim-dap").setup {

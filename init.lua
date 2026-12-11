@@ -803,7 +803,12 @@ do
       -- python = { "isort", "black" },
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
-      -- javascript = { "prettierd", "prettier", stop_after_first = true },
+      javascript = { "prettierd", "prettier", stop_after_first = true },
+      html = { "prettier" },
+      css = { "prettier" },
+      json = { "prettier" },
+      bash = { 'shfmt' },
+      sh = { 'shfmt' },
     },
   }
 
@@ -906,7 +911,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'python', 'css', 'javascript', 'jsdoc', 'json', }
+  local parsers = { 'bash', 'c', 'diff', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'python', 'html', 'css', 'javascript', 'jsdoc', 'json', }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
