@@ -1,54 +1,32 @@
 -- debug.lua
 
 vim.pack.add {
-  'https://github.com/mfussenegger/nvim-dap',
-  'https://github.com/rcarriga/nvim-dap-ui',
-  'https://github.com/nvim-neotest/nvim-nio',
-  'https://github.com/mason-org/mason.nvim',
-  'https://github.com/jay-babu/mason-nvim-dap.nvim',
-  'https://github.com/leoluz/nvim-dap-go',
-  "https://github.com/mfussenegger/nvim-dap-python",
+  'https://github.com/mfussenegger/nvim-dap-python',
 }
 
 -- adding dap paython
+local dap = require 'dap'
+local dap_python = require 'dap-python'
+local mason_python = vim.fn.stdpath 'data' .. '/mason/packages/debugpy/venv/bin/python'
 
-local dap = require "dap"
+-- autodetect project specific venv or fallback to mason venv
+local function resolve_python()
+  local cwd = vim.fn.getcwd()
+  for _, dir in ipairs { '.venv', 'venv', 'env', '.env' } do
+    local canditate = cwd .. '/' .. dir .. '/bin/python'
+    if vim.fn.executable(canditate) == 1 then return canditate end
+  end
+  return mason_python
+end
 
-require("mason-nvim-dap").setup {
-  automatic_installation = true,
-  handlers = {},
-  ensure_installed = {
-    "python",
-  },
-}
-
--- here is a manual setup for python that does not reqquire mfusseneger/nvim-dap-python
---[[
-dap.adapters.debugpy = {
-type = 'executable',
-command = vim.fn.exepath 'python3',
-args = { '-m', 'debugpy.adapter' },
-}
-
-dap.configurations.python = {
-{
-  type = 'debugpy',
-  request = 'launch',
-  name = 'Launch file',
-  program = '${file}',
-  pythonPath = function() return vim.fn.exepath 'python3' end,
-},
-}
-]]
-
--- easier version with plugin
-require('dap-python').setup()
+dap_python.setup(mason_python)
+dap_python.resolve_python = resolve_python
 
 -- this is the gdb debugger setup that uses systemwide gdb instead of Mason debugger like (codelldb)
 dap.adapters.gdb = {
-type = 'executable',
-command = 'gdb',
-args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
+  type = 'executable',
+  command = 'gdb',
+  args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
 }
 
 dap.configurations.c = {

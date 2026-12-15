@@ -436,8 +436,6 @@ do
   -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
   vim.cmd.colorscheme 'tokyonight-night'
 
-  -- solarized-osaka colorscheme that i like
-
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
   require('todo-comments').setup { signs = false }
@@ -844,7 +842,8 @@ do
     formatters_by_ft = {
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
-      -- python = { "isort", "black" },
+      python = { "ruff_fix", "ruff_format" },
+      -- pytkhon = { "isort", "black" },
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       javascript = { "prettierd", "prettier", stop_after_first = true },

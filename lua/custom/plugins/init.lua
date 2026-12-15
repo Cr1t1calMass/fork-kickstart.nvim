@@ -31,6 +31,7 @@ do
     shellcheck = {},
     vale = {},
     prettier = {},
+    ruff = {},
   }
   --[[
   vim.pack.add {
@@ -60,10 +61,10 @@ do
 end
 
 -- global indentation defaults
-vim.opt.tabstop = 4
-vim.opt.shiftwidth = 4
-vim.opt.softtabstop = 4
-vim.opt.expandtab = true
+-- vim.opt.tabstop = 4
+-- vim.opt.shiftwidth = 4
+-- vim.opt.softtabstop = 4
+-- vim.opt.expandtab = true
 
 -- helper function for per-filetype indent
 local function set_indent(width, expandtab)
@@ -87,7 +88,7 @@ vim.keymap.set('n', '<leader>k', vim.diagnostic.open_float, { desc = 'show diagn
 -- adding a command to get to this config file
 vim.api.nvim_create_user_command('MyConfig', function() vim.cmd 'edit ~/.config/nvim/lua/custom/plugins/init.lua' end, {})
 
--- adding a tag autocomplete plugin
+-- adding a tag autocomplete tags  plugin
 vim.pack.add { gh 'windwp/nvim-ts-autotag' }
 require('nvim-ts-autotag').setup {
   opts = {
@@ -98,57 +99,32 @@ require('nvim-ts-autotag').setup {
   },
 }
 
--- adding an image viewer plugin
-vim.pack.add { gh '3rd/image.nvim' }
-require('image').setup {
-  backend = 'kitty', -- or "ueberzug" or "sixel"
-  processor = 'magick_cli', -- or "magick_rock"
-  integrations = {
-    markdown = {
-      enabled = true,
-      clear_in_insert_mode = false,
-      download_remote_images = true,
-      only_render_image_at_cursor = false,
-      only_render_image_at_cursor_mode = 'popup', -- or "inline"
-      floating_windows = false, -- if true, images will be rendered in floating markdown windows
-      filetypes = { 'markdown', 'vimwiki' }, -- markdown extensions (ie. quarto) can go here
-    },
-    asciidoc = {
-      enabled = true,
-      clear_in_insert_mode = false,
-      download_remote_images = true,
-      only_render_image_at_cursor = false,
-      only_render_image_at_cursor_mode = 'popup',
-      floating_windows = false,
-      filetypes = { 'asciidoc', 'adoc' },
-    },
-    neorg = {
-      enabled = true,
-      filetypes = { 'norg' },
-    },
-    rst = {
-      enabled = true,
-    },
-    typst = {
-      enabled = true,
-      filetypes = { 'typst' },
-    },
-    html = {
-      enabled = false,
-    },
-    css = {
-      enabled = false,
-    },
-  },
-  max_width = nil,
-  max_height = nil,
-  max_width_window_percentage = nil,
-  max_height_window_percentage = 50,
-  scale_factor = 1.0,
-  kitty_direct_chunk_size = 4096, -- chunk size for direct Kitty graphics protocol transmission
-  window_overlap_clear_enabled = false, -- toggles images when windows are overlapped
-  window_overlap_clear_ft_ignore = { 'cmp_menu', 'cmp_docs', 'snacks_notif', 'scrollview', 'scrollview_sign' },
-  editor_only_render_when_focused = false, -- auto show/hide images when the editor gains/looses focus
-  tmux_show_only_in_active_window = false, -- auto show/hide images in the correct Tmux window (needs visual-activity off)
-  hijack_file_patterns = { '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.avif' }, -- render image files as images when opened
+local clangd_allowlist = {
+  vim.env.HOME .. '/.platformio/packages/toolchain-*/bin/*',
+  '/usr/bin/*', -- if you want to allow all compilers installed here
+  -- you can add other compiler directories here
 }
+
+---@type vim.lsp.Config
+local clangd_config = {
+  cmd = {
+    'clangd',
+    '--query-driver=' .. table.concat(clangd_allowlist, ','),
+  },
+  reuse_client = function(client, config)
+    -- Neovim runs this function to decide whether an existing lsp client can be reused when you open a new buffer
+    -- you can add custom logic here for when to actually reuse client instead of spawning a new one
+    -- for example, only reuse client when working in PlatformIO projects containing platformio.ini
+    --
+    -- By default, Neovim reuses client if name and root_dir matches
+    -- but when jumping into headers located outside the project, that isn't true
+    -- so here we are always using the same client to keep the context from compile_commands.json
+    -- for setups containing multiple unrelated C/C++ project you may want to add project specific logic instead
+    return true
+  end,
+
+  -- you can configure other options for clangd here
+}
+
+vim.lsp.config('clangd', clangd_config)
+vim.lsp.enable 'clangd'
