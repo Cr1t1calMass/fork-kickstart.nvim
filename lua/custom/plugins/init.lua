@@ -33,17 +33,6 @@ do
     prettier = {},
     ruff = {},
   }
-  --[[
-  vim.pack.add {
-    gh 'neovim/nvim-lspconfig',
-    gh 'mason-org/mason.nvim',
-    gh 'mason-org/mason-lspconfig.nvim',
-    gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
-  }
-
-  require('mason').setup {}
-
-  ]]
 
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
@@ -61,10 +50,10 @@ do
 end
 
 -- global indentation defaults
--- vim.opt.tabstop = 4
--- vim.opt.shiftwidth = 4
--- vim.opt.softtabstop = 4
--- vim.opt.expandtab = true
+vim.opt.tabstop = 2
+vim.opt.shiftwidth = 2
+vim.opt.softtabstop = 2
+vim.opt.expandtab = true
 
 -- helper function for per-filetype indent
 local function set_indent(width, expandtab)
@@ -78,7 +67,7 @@ end
 vim.api.nvim_create_autocmd('FileType', {
   pattern = { 'none' },
   callback = function()
-    set_indent(4, true) -- 2 spaces with expandtab
+    set_indent(2, true) -- 2 spaces with expandtab
   end,
 })
 

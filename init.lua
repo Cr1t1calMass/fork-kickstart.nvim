@@ -426,9 +426,13 @@ do
   vim.pack.add { gh 'folke/tokyonight.nvim' }
   ---@diagnostic disable-next-line: missing-fields
   require('tokyonight').setup {
+    transparent = true,
     styles = {
       comments = { italic = true }, -- Disable italics in comments
+      sidebars = "transparent",
+      floats = "transparent",
     },
+    lualine_bold = false,
   }
 
   -- Load the colorscheme here.
