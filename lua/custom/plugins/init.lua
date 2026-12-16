@@ -65,7 +65,7 @@ end
 
 -- per-filetype indentation overrides
 vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'none' },
+  pattern = { 'lua' },
   callback = function()
     set_indent(2, true) -- 2 spaces with expandtab
   end,
@@ -117,3 +117,4 @@ local clangd_config = {
 
 vim.lsp.config('clangd', clangd_config)
 vim.lsp.enable 'clangd'
+
